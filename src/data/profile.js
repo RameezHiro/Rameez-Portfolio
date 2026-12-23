@@ -38,12 +38,12 @@ export const profileData = {
 };
 
 // Four focus areas, in the order presented in the chapter. Icons reuse the
-// Lucide-concept marks already shipped in public/icons/tech for Chapter 03.
+// Phosphor-concept marks already shipped in public/icons/tech for Chapter 03.
 export const focusAreas = [
-  { title: 'Software Engineering', icon: 'lucide-code' },
-  { title: 'Artificial Intelligence & Machine Learning', icon: 'lucide-brain' },
-  { title: 'Backend Development', icon: 'lucide-layers' },
-  { title: 'AI Research', icon: 'lucide-orbit' },
+  { title: 'Software Engineering', icon: 'phosphor-code' },
+  { title: 'Artificial Intelligence & Machine Learning', icon: 'phosphor-brain' },
+  { title: 'Backend Development', icon: 'phosphor-stack' },
+  { title: 'AI Research', icon: 'phosphor-atom' },
 ];
 
 // Secondary actions. `null` destinations are filtered out before rendering.

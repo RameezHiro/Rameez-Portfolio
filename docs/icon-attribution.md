@@ -63,48 +63,57 @@ The JavaScript logo is distributed under the MIT License:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
-## Concept marks (Lucide)
+## Concept marks (Phosphor)
 
-The following files are generated from the version of `lucide-react` already in
-the project (1.7.0, ISC License):
+The following files are the regular-weight marks from
+[Phosphor Icons](https://phosphoricons.com) (`@phosphor-icons/core` 2.1.1,
+MIT License), retrieved 25 November 2026 and rendered at 24A-24 with the ink
+fill `#111111`:
 
-| File | Used for |
-| --- | --- |
-| `lucide-brain.svg` | Machine Learning |
-| `lucide-sigma.svg` | Statistics |
-| `lucide-chartline.svg` | Data Analysis |
-| `lucide-webhook.svg` | REST APIs |
-| `lucide-layers.svg` | Backend Architecture |
-| `lucide-code.svg` | VS Code |
-| `lucide-orbit.svg` | Antigravity |
-| `lucide-zap.svg` | Groq |
+| File | Phosphor icon | Used for |
+| --- | --- | --- |
+| `phosphor-brain.svg` | `brain` | Machine Learning, AI/ML focus |
+| `phosphor-sigma.svg` | `sigma` | Statistics |
+| `phosphor-chart-line.svg` | `chart-line` | Data Analysis |
+| `phosphor-webhooks-logo.svg` | `webhooks-logo` | REST APIs |
+| `phosphor-stack.svg` | `stack` | Backend Architecture, Backend Development |
+| `phosphor-code.svg` | `code` | VS Code, Software Engineering |
+| `phosphor-atom.svg` | `atom` | AI Research |
+| `phosphor-planet.svg` | `planet` | Antigravity |
+| `phosphor-lightning.svg` | `lightning` | Groq |
 
-> ISC License
+> MIT License
 >
-> Copyright (c) 2026 Lucide Icons and Contributors
+> Copyright (c) 2023 Phosphor Icons
 >
-> Permission to use, copy, modify, and/or distribute this software for any
-> purpose with or without fee is hereby granted, provided that the above
-> copyright notice and this permission notice appear in all copies.
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
 >
-> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-> WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-> MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-> ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-> WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-> ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-> OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
 
 ## Marks deliberately not used
 
 - **Visual Studio Code**: Microsoft-related marks were removed from Simple
   Icons for legal reasons ([simple-icons#11482](https://github.com/simple-icons/simple-icons/issues/11482)).
-  The row uses Lucide's `code` concept instead.
+  The row uses Phosphor's `code` concept instead.
 - **Groq**: Simple Icons closed the request because Groq's terms permit logo
   use only with explicit permission ([simple-icons#14063](https://github.com/simple-icons/simple-icons/issues/14063)).
-  The row uses Lucide's `zap` concept (fast inference) instead.
+  The row uses Phosphor's `lightning` concept (fast inference) instead.
 - **Google Antigravity**: not yet available in Simple Icons; the open request
   is [simple-icons#14867](https://github.com/simple-icons/simple-icons/issues/14867).
-  The row uses Lucide's `orbit` concept instead.
+  The row uses Phosphor's `planet` concept instead.
 - **Generic disciplines** (machine learning, statistics, data analysis, REST
-  APIs, backend architecture) have no brand mark and use Lucide concepts.
+  APIs, backend architecture) have no brand mark and use Phosphor concepts.

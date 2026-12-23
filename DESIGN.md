@@ -804,7 +804,7 @@ Vite
 TypeScript / existing project language
 Tailwind CSS
 Framer Motion
-Lucide React
+Phosphor Icons
 ```
 
 Only add Lenis, GSAP or other libraries when a concrete requirement justifies them.

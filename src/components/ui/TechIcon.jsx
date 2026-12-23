@@ -14,8 +14,8 @@
 // Microsoft-related marks (including Visual Studio Code) were removed from
 // Simple Icons for legal reasons, Groq's terms do not permit unlicensed logo
 // use, and Google Antigravity has no Simple Icons entry yet. Those rows use
-// Lucide (ISC) concepts instead of invented or borrowed brand logos: an editor
-// glyph for VS Code, a bolt for Groq's fast inference, and an orbit for
+// Phosphor (MIT) concepts instead of invented or borrowed brand logos: an
+// editor glyph for VS Code, a bolt for Groq's fast inference, and a planet for
 // Antigravity. The same applies to the disciplines that have no brand mark
 // (machine learning, statistics, data analysis, REST APIs, backend
 // architecture).

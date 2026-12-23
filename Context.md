@@ -774,7 +774,7 @@ Vite
 TypeScript/JavaScript depending existing project
 Tailwind CSS
 Framer Motion
-Lucide React
+Phosphor Icons
 
 Optional later:
 
