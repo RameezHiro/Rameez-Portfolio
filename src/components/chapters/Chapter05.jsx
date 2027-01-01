@@ -3,50 +3,20 @@ import { motion, useReducedMotion } from 'framer-motion';
 import useChapterObserver from '../../hooks/useChapterObserver';
 import chaptersData from '../../data/chapters';
 import SakuraGrowth from '../shared/SakuraGrowth';
-import MangaPanel from '../ui/MangaPanel';
 import MangaSpread from '../ui/MangaSpread';
 import SectionLabel from '../ui/SectionLabel';
 
-// Chapter 05 — PROJECT ARC. Evidence first: two case files with inspectable
-// artifacts, then a quiet index of smaller builds. Claims are limited to what
-// the repositories actually contain. No screenshots of software that does not
-// exist, no usage numbers, no accuracy scores.
-const AAROH_STACK = [
-  'Python',
-  'FastAPI',
-  'scikit-learn',
-  'NetworkX',
-  'SQLAlchemy',
-  'SQLite',
-  'Pydantic',
+// Chapter 05 — PROJECT ARC. Evidence first: two live case files, then a
+// quiet index of smaller builds. Claims are limited to what the repositories
+// and live pages actually contain. No usage numbers.
+
+const READMYBOOK_LINKS = [
+  { label: 'Live app', href: 'https://read-my-book-plum.vercel.app/' },
+  { label: 'Source', href: 'https://github.com/RameezHiro/Read-My-Book' },
 ];
 
-const AAROH_WORKING = [
-  'Routes for predictions, incidents, alerts, dashboard, roads, weather, and vehicles.',
-  'A committed Random Forest returns Low, Medium, or High risk.',
-  'NetworkX applies risk-weighted edges; SQLAlchemy persists to SQLite.',
-];
-
-const AAROH_LIMITS = [
-  'Synthetic training data; no field accuracy is claimed.',
-  'Fully connected routing graph for MVP testing.',
-  'Empty frontend; no demo; open CORS; no auth.',
-];
-
-const AAROH_LINKS = [
-  { label: 'Repository', href: 'https://github.com/RameezHiro/AAROH' },
-  {
-    label: 'API tests',
-    href: 'https://github.com/RameezHiro/AAROH/blob/main/backend/tests/test_api.py',
-  },
-  {
-    label: 'Training script',
-    href: 'https://github.com/RameezHiro/AAROH/blob/main/backend/scripts/train_model.py',
-  },
-  {
-    label: 'Routing service',
-    href: 'https://github.com/RameezHiro/AAROH/blob/main/backend/app/services/routing_service.py',
-  },
+const LASTLIGHT_LINKS = [
+  { label: 'Live demo', href: 'https://last-light-seven.vercel.app/' },
 ];
 
 const DECODE_LINKS = [
@@ -61,6 +31,13 @@ const DECODE_LINKS = [
 const RECORDS = [
   {
     index: '03',
+    name: 'Decode AI',
+    kind: 'React + FastAPI · live workspace',
+    note: 'An image-explanation workspace: upload a picture, ask a question, and get a structured lesson plus a short practice quiz.',
+    links: DECODE_LINKS,
+  },
+  {
+    index: '04',
     name: 'California Housing',
     kind: 'ML notebook · work in progress',
     note: 'Regression study on census data: EDA, ratio-based feature engineering, and three regressors.',
@@ -72,7 +49,7 @@ const RECORDS = [
     ],
   },
   {
-    index: '04',
+    index: '05',
     name: 'Task Manager',
     kind: 'FastAPI · live API docs',
     note: 'CRUD API with auth, task filtering, SQLite persistence, and a Render deployment descriptor.',
@@ -88,7 +65,7 @@ const RECORDS = [
     ],
   },
   {
-    index: '05',
+    index: '06',
     name: 'ML Pipelines & Algorithms',
     kind: 'Notebook collection',
     note: 'Notebook trail: gradient descent from scratch, EDA, regression, and scikit-learn pipelines.',
@@ -100,7 +77,7 @@ const RECORDS = [
     ],
   },
   {
-    index: '06',
+    index: '07',
     name: 'ShelfScribe',
     kind: 'FastAPI + React · local Ollama',
     note: 'Etsy listing writer: product photos and keywords go to a local vision model, which returns a title, description, tags, and price range as JSON.',
@@ -108,22 +85,6 @@ const RECORDS = [
       {
         label: 'Source',
         href: 'https://github.com/RameezHiro/ShelfScribe',
-      },
-    ],
-  },
-  {
-    index: '07',
-    name: 'GrenMon',
-    kind: 'Three.js game · live demo',
-    note: 'Playable monster-hunter slice: low-poly habitat, four-move encounters, a capture loop, and a field log saved in the browser.',
-    links: [
-      {
-        label: 'Live demo',
-        href: 'https://grenmon.vercel.app',
-      },
-      {
-        label: 'Source',
-        href: 'https://github.com/RameezHiro/GrenMon',
       },
     ],
   },
@@ -178,12 +139,6 @@ const CaseNote = ({ label, children }) => (
   </div>
 );
 
-const StackLine = ({ items }) => (
-  <p className="font-tech text-[11px] leading-relaxed tracking-wide text-manga-gray">
-    {items.join(' · ')}
-  </p>
-);
-
 const Chapter05 = () => {
   const { scrollToChapter } = useChapterObserver();
   const nextTitle = chaptersData.getChapterById('final')?.title || 'CURRENT ARC';
@@ -214,13 +169,13 @@ const Chapter05 = () => {
                   <span className="font-tech text-xs text-sakura-text" aria-hidden="true">
                     01
                   </span>
-                  AAROH — backend case file
+                  Read My Book — deployed case file
                 </li>
                 <li className="flex gap-3 border-t border-ink/10 pt-2 font-body text-sm text-ink">
                   <span className="font-tech text-xs text-sakura-text" aria-hidden="true">
                     02
                   </span>
-                  Decode AI — deployed case file
+                  Last Light — playable case file
                 </li>
                 <li className="flex gap-3 border-t border-ink/10 pt-2 font-body text-sm text-ink">
                   <span className="font-tech text-xs text-sakura-text" aria-hidden="true">
@@ -234,21 +189,89 @@ const Chapter05 = () => {
         </MangaSpread>
       </Reveal>
 
-      {/* B. CASE 01 — AAROH */}
+
+      {/* B. CASE 01 — READ MY BOOK */}
       <Reveal className="mt-10 md:mt-20">
         <div className="border-t-2 border-ink pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <SectionLabel index="Case 01" label="Flagship" />
+            <SectionLabel index="Case 01" label="Deployed" />
             <p className="font-tech text-[11px] uppercase tracking-[0.18em] text-manga-gray">
-              SIH 2026 · backend prototype
+              Next.js · Vercel · live reader
             </p>
           </div>
           <h3 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-            AAROH
+            READ MY BOOK
           </h3>
           <p className="mt-2 max-w-2xl font-body text-sm leading-relaxed text-manga-gray md:text-base">
-            AI-based smart logistics &amp; accessibility intelligence for the North
-            Eastern Region.
+            Upload. Listen. Fall in love with books again.
+          </p>
+        </div>
+
+        <MangaSpread className="mt-5 md:mt-7" gap="lg">
+          <figure className="col-span-12 lg:col-span-7">
+            <img
+              src="/projects/read-my-book-home.png"
+              alt="Read My Book live home screen: hero reading “Upload. Listen. Fall in love with books again.” beside the Sakura artwork, an upload card listing PDF, EPUB, TXT, DOCX, JPG and PNG, and a sample reader with Sakura and Arthur voice choices."
+              width="1440"
+              height="950"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/10] w-full object-cover object-top"
+            />
+            <figcaption className="mt-2 font-body text-xs leading-relaxed text-manga-gray">
+              The live home screen. Your file stays on this device — only the
+              sentences you listen to, and scanned pages you open, are sent to
+              Sarvam, as the sidebar itself states.
+            </figcaption>
+          </figure>
+
+          <div className="col-span-12 lg:col-span-5">
+            <dl className="space-y-4">
+              <CaseNote label="Problem">
+                A book on your device is silent until you sit down and read it.
+                This turns any uploaded book, paper, or report into something
+                you can listen to — and then check that you remember it.
+              </CaseNote>
+              <CaseNote label="The build">
+                A Next.js reader: upload handling, a text and scanned-page
+                path, Sarvam voice in English and ten Indian languages, a
+                character narrator with sentence highlighting, and a library
+                with streaks, achievements, and rewards.
+              </CaseNote>
+              <CaseNote label="Approach">
+                Files are capped at 25 MB (images at 10 MB); legacy .doc is
+                not supported. The sample chapter works with no account, and
+                the first sentence plays while the rest of the book stays on
+                the device.
+              </CaseNote>
+            </dl>
+            <div className="mt-5 border-t border-ink/15 pt-3">
+              <p className="border-l-2 border-sakura pl-3 font-body text-xs leading-relaxed text-manga-gray">
+                Only upload material you have the right to use. Listening
+                sends sentences to Sarvam for audio — that is stated on the
+                live page, not hidden in fine print.
+              </p>
+              <LinkRow links={READMYBOOK_LINKS} className="mt-3" />
+            </div>
+          </div>
+        </MangaSpread>
+      </Reveal>
+
+      {/* C. CASE 02 — LAST LIGHT */}
+      <Reveal className="mt-10 md:mt-20">
+        <div className="border-t-2 border-ink pt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <SectionLabel index="Case 02" label="Playable" />
+            <p className="font-tech text-[11px] uppercase tracking-[0.18em] text-manga-gray">
+              Phaser · browser game · live demo
+            </p>
+          </div>
+          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
+            LAST LIGHT
+          </h3>
+          <p className="mt-2 max-w-2xl font-body text-sm leading-relaxed text-manga-gray md:text-base">
+            Survive the swarm — a grim forest survivors game. Walk, strike,
+            and endure the swarm until the dark closes in.
           </p>
         </div>
 
@@ -256,225 +279,50 @@ const Chapter05 = () => {
           <div className="col-span-12 lg:col-span-5">
             <dl className="space-y-4">
               <CaseNote label="Problem">
-                Terrain, weather, and landslides delay essential goods across the
-                North Eastern Region. The SIH brief asks for live disruption signals
-                and route alternatives; static routes cannot provide either.
+                In a survivors game the skill is not aim — it is movement:
+                where you stand, what you kite, and which weapon you pick
+                when you level up.
               </CaseNote>
-              <CaseNote label="Contribution">
-                Solo backend build — every commit is mine. I built the API, data
-                models, risk classifier, router, and tests. The frontend was never
-                built.
+              <CaseNote label="The build">
+                A Phaser game that runs in the browser: move with WASD or
+                drag (touch joystick on mobile), weapons fire on their own
+                at the nearest enemy in range, and level-ups offer a choice
+                of weapons. Time survived is the score.
               </CaseNote>
               <CaseNote label="Approach">
-                FastAPI routes feed service modules. A Random Forest predicts risk
-                from rainfall, slope, and landslide history; NetworkX applies
-                risk-weighted edges; SQLAlchemy persists operational data in SQLite.
+                A spawn budget per second rises in phases, and the enemy mix
+                shifts with it — crawlers, runners, spitters, and brutes
+                first, then wraiths and husks, with timed swarm events on
+                top of the pressure.
               </CaseNote>
             </dl>
             <div className="mt-5 border-t border-ink/15 pt-3">
-              <StackLine items={AAROH_STACK} />
-              <LinkRow links={AAROH_LINKS} className="mt-3" />
+              <p className="border-l-2 border-sakura pl-3 font-body text-xs leading-relaxed text-manga-gray">
+                Built to be played in the browser, not watched: the loop is
+                move → level up → choose → last longer than the last run.
+              </p>
+              <LinkRow links={LASTLIGHT_LINKS} className="mt-3" />
             </div>
           </div>
 
-          <figure className="col-span-12 lg:col-span-7">
-            <div className="border border-ink/25 p-4 md:p-5">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="font-tech text-[11px] uppercase tracking-[0.18em] text-manga-gray">
-                  Request path
-                </p>
-                <p className="font-tech text-[11px] text-manga-gray">backend/app</p>
-              </div>
-              <div className="mt-4 grid grid-cols-1 border border-ink/20 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-2 md:border-0">
-                <div className="border-b border-ink/15 p-3 md:border-2 md:border-ink">
-                  <p className="font-tech text-[11px] uppercase tracking-[0.16em] text-sakura-text">
-                    FastAPI routes
-                  </p>
-                  <p className="mt-2 font-body text-xs leading-relaxed text-ink">
-                    predictions · incidents · alerts · dashboard · roads · weather ·
-                    vehicles
-                  </p>
-                </div>
-                <span
-                  className="hidden self-center text-center font-body text-lg text-manga-gray md:block"
-                  aria-hidden="true"
-                >
-                  →
-                </span>
-                <div className="border-b border-ink/15 p-3 md:border-2 md:border-ink">
-                  <p className="font-tech text-[11px] uppercase tracking-[0.16em] text-sakura-text">
-                    Services
-                  </p>
-                  <p className="mt-2 font-body text-xs leading-relaxed text-ink">
-                    prediction · routing · alert · dashboard · integration · vehicle
-                  </p>
-                </div>
-                <span
-                  className="hidden self-center text-center font-body text-lg text-manga-gray md:block"
-                  aria-hidden="true"
-                >
-                  →
-                </span>
-                <div className="p-3 md:border-2 md:border-ink">
-                  <p className="font-tech text-[11px] uppercase tracking-[0.16em] text-sakura-text">
-                    State &amp; models
-                  </p>
-                  <p className="mt-2 font-body text-xs leading-relaxed text-ink">
-                    Random Forest artifact · NetworkX graph · SQLAlchemy → SQLite
-                  </p>
-                  <p className="mt-1.5 inline-block border border-dashed border-ink/30 px-1.5 py-0.5 font-body text-[11px] text-manga-gray">
-                    PostgreSQL + PostGIS — configured, unused
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 border-t border-ink/10 pt-2 font-body text-xs leading-relaxed text-manga-gray">
-                Reconstructed from the committed route, service, and schema files.
-                The frontend directory is empty; the dashed item is not used in this
-                build.
-              </p>
-            </div>
-            <figcaption className="mt-2 font-body text-xs leading-relaxed text-manga-gray">
-              The backend shape, not an aspirational product diagram. The API is the
-              interface; there is no dashboard UI in the repository.
-            </figcaption>
-          </figure>
-        </MangaSpread>
-
-        <MangaPanel
-          as="section"
-          variant="technical"
-          padding="md"
-          className="mt-5"
-          aria-label="AAROH verification and limitations"
-        >
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div>
-              <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-sakura-text">
-                Working in the repository
-              </p>
-              <ul className="mt-2 space-y-1.5">
-                {AAROH_WORKING.map((item) => (
-                  <li key={item} className="flex gap-2 font-body text-sm leading-relaxed text-ink">
-                    <span aria-hidden="true" className="text-sakura-text">
-                      —
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-tech text-[11px] uppercase tracking-[0.2em] text-manga-gray">
-                What is not claimed
-              </p>
-              <ul className="mt-2 space-y-1.5">
-                {AAROH_LIMITS.map((item) => (
-                  <li key={item} className="flex gap-2 font-body text-sm leading-relaxed text-manga-gray">
-                    <span aria-hidden="true" className="text-sakura-text">
-                      —
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <p className="mt-4 border-t border-ink/15 pt-3 font-body text-xs leading-relaxed text-manga-gray">
-            The repository contains six API smoke tests; they were not executed in
-            this review. No deployment, user, or performance claims are made.
-          </p>
-        </MangaPanel>
-
-        <figure className="mt-5 border-l-2 border-sakura pl-4">
-          <p className="font-tech text-[11px] uppercase tracking-[0.18em] text-manga-gray">
-            From backend/scripts/train_model.py
-          </p>
-          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words font-tech text-[11px] leading-relaxed text-ink">
-            <code>{`def calculate_label(row):
-    score = (row['rainfall_mm'] * 0.05) + (row['terrain_slope'] * 0.03) + (row['historical_landslides'] * 0.2)
-    if score > 6.0:
-        return 2 # High
-    elif score > 3.0:
-        return 1 # Medium
-    else:
-        return 0 # Low`}</code>
-          </pre>
-          <figcaption className="mt-2 font-body text-xs leading-relaxed text-manga-gray">
-            Synthetic rows, heuristic labels. The pipeline is real; the model is a
-            prototype, not evidence of field accuracy.
-          </figcaption>
-        </figure>
-      </Reveal>
-
-      {/* C. CASE 02 — DECODE AI */}
-      <Reveal className="mt-10 md:mt-20">
-        <div className="border-t-2 border-ink pt-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <SectionLabel index="Case 02" label="Deployed" />
-            <p className="font-tech text-[11px] uppercase tracking-[0.18em] text-manga-gray">
-              Vercel + Render · verified 29 Oct 2026
-            </p>
-          </div>
-          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-            DECODE AI
-          </h3>
-          <p className="mt-2 max-w-2xl font-body text-sm leading-relaxed text-manga-gray md:text-base">
-            An image-explanation workspace: upload a picture, ask a question, and get
-            a structured lesson plus a short practice quiz.
-          </p>
-        </div>
-
-        <MangaSpread className="mt-5 md:mt-7" gap="lg">
           <figure className="col-span-12 lg:col-span-7">
             <div className="border-2 border-ink bg-deep-ink p-2">
               <img
-                src="/projects/decode-ai-workspace.jpg"
-                alt="Decode AI live workspace: a dark hero reading “Understand anything. One image at a time.” above the upload card, with a navigation status chip reading “API connected.”"
+                src="/projects/last-light-game.jpg"
+                alt="Last Light starter screen: “Pick your starter” with Ashen Blade selected beside Hollow Lantern, a Begin run button, and the pixel-art knight preview."
                 width="1280"
-                height="900"
+                height="800"
                 loading="lazy"
                 decoding="async"
                 className="aspect-[16/10] w-full object-cover object-top"
               />
             </div>
             <figcaption className="mt-2 font-body text-xs leading-relaxed text-manga-gray">
-              The deployed workspace, captured 29 Oct 2026. The status chip reads
-              &ldquo;API connected&rdquo;; this is the live page, not a mockup.
+              The starter pick before a run. Enemy roster: crawler · runner ·
+              spitter · brute — later wraith · husk. Spawn weights and swarm
+              events escalate by the clock.
             </figcaption>
           </figure>
-
-          <div className="col-span-12 lg:col-span-5">
-            <dl className="space-y-4">
-              <CaseNote label="Problem">
-                A diagram can hold the answer and still be hard to learn from. This
-                workspace turns an image and a question into an explanation and a
-                short quiz.
-              </CaseNote>
-              <CaseNote label="Contribution">
-                Solo full-stack build — every commit is mine. React client, FastAPI
-                service, provider integration, validation, and deployment
-                configuration.
-              </CaseNote>
-              <CaseNote label="Approach">
-                Uploads are signature-checked and capped at 10 MB. The API tries a
-                primary Gemma model, validates the returned JSON, and retries with a
-                fallback. The key stays server-side; the client runs on Vercel, the
-                API on Render.
-              </CaseNote>
-            </dl>
-            <div className="mt-5 border-t border-ink/15 pt-3">
-              <p className="font-body text-sm leading-relaxed text-manga-gray">
-                Verified: the live page loads, reports API connected, and the repo
-                commits offline tests for health, fallback, upload validation, and the
-                quiz contract. Those tests were not run in this review.
-              </p>
-              <p className="mt-2 border-l-2 border-sakura pl-3 font-body text-xs leading-relaxed text-manga-gray">
-                Usage, accuracy, and production readiness are not claimed. The free
-                Render API can cold-start; there is no auth or rate limit yet.
-              </p>
-              <LinkRow links={DECODE_LINKS} className="mt-3" />
-            </div>
-          </div>
         </MangaSpread>
       </Reveal>
 
@@ -512,8 +360,8 @@ const Chapter05 = () => {
           ))}
         </div>
         <p className="mt-3 font-body text-xs leading-relaxed text-manga-gray">
-          Links open the public repository, the Task Manager Swagger UI, or the
-          GrenMon live build. Only artifacts that were found and checked are listed.
+          Links open the public repository, the Task Manager Swagger UI, or a
+          live build. Only artifacts that were found and checked are listed.
         </p>
       </Reveal>
 
