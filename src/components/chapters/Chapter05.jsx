@@ -38,46 +38,6 @@ const RECORDS = [
   },
   {
     index: '04',
-    name: 'California Housing',
-    kind: 'ML notebook · work in progress',
-    note: 'Regression study on census data: EDA, ratio-based feature engineering, and three regressors.',
-    links: [
-      {
-        label: 'Repository',
-        href: 'https://github.com/RameezHiro/California-Housing-Prices',
-      },
-    ],
-  },
-  {
-    index: '05',
-    name: 'Task Manager',
-    kind: 'FastAPI · live API docs',
-    note: 'CRUD API with auth, task filtering, SQLite persistence, and a Render deployment descriptor.',
-    links: [
-      {
-        label: 'API docs',
-        href: 'https://task-manager-f13j.onrender.com/docs',
-      },
-      {
-        label: 'Source',
-        href: 'https://github.com/RameezHiro/Task-Manager',
-      },
-    ],
-  },
-  {
-    index: '06',
-    name: 'ML Pipelines & Algorithms',
-    kind: 'Notebook collection',
-    note: 'Notebook trail: gradient descent from scratch, EDA, regression, and scikit-learn pipelines.',
-    links: [
-      {
-        label: 'Repository',
-        href: 'https://github.com/RameezHiro/Machine-Learning-Portfolio',
-      },
-    ],
-  },
-  {
-    index: '07',
     name: 'ShelfScribe',
     kind: 'FastAPI + React · local Ollama',
     note: 'Etsy listing writer: product photos and keywords go to a local vision model, which returns a title, description, tags, and price range as JSON.',
@@ -181,7 +141,7 @@ const Chapter05 = () => {
                   <span className="font-tech text-xs text-sakura-text" aria-hidden="true">
                     03
                   </span>
-                  Five compact records
+                  Two compact records
                 </li>
               </ol>
             </div>
@@ -360,8 +320,8 @@ const Chapter05 = () => {
           ))}
         </div>
         <p className="mt-3 font-body text-xs leading-relaxed text-manga-gray">
-          Links open the public repository, the Task Manager Swagger UI, or a
-          live build. Only artifacts that were found and checked are listed.
+          Links open the public repository or a live build. Only artifacts
+          that were found and checked are listed.
         </p>
       </Reveal>
 
