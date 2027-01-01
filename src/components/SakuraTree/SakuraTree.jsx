@@ -72,6 +72,50 @@ export default function SakuraTree() {
 
     scene.add(tree);
 
+    // Falling petals: a small instanced drift around the canopy. Cheap
+    // (90 instances), frozen entirely when reduced motion is preferred.
+    const PETAL_COUNT = 90;
+    const fallingPetals = new THREE.InstancedMesh(
+      new THREE.CircleGeometry(0.09, 6),
+      new THREE.MeshStandardMaterial({
+        color: 0xf6b8d0, roughness: 0.9, side: THREE.DoubleSide,
+        transparent: true, opacity: 0.92, depthWrite: false,
+      }),
+      PETAL_COUNT,
+    );
+    fallingPetals.name = 'falling-petals';
+    fallingPetals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const petalData = Array.from({ length: PETAL_COUNT }, () => ({
+      x: (Math.random() - 0.5) * 9,
+      y: 2.5 + Math.random() * 7.5,
+      z: (Math.random() - 0.5) * 6,
+      fall: 0.35 + Math.random() * 0.45,
+      swayPhase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.6 + Math.random() * 0.9,
+      spinSpeed: (Math.random() - 0.5) * 3,
+      scale: 0.7 + Math.random() * 0.7,
+    }));
+    const petalDummy = new THREE.Object3D();
+    const updateFallingPetals = (deltaSeconds, elapsed) => {
+      for (let i = 0; i < PETAL_COUNT; i += 1) {
+        const p = petalData[i];
+        p.y -= p.fall * deltaSeconds;
+        if (p.y < 0.25) { p.y = 9 + Math.random() * 1.5; }
+        petalDummy.position.set(
+          p.x + Math.sin(elapsed * p.swaySpeed + p.swayPhase) * 0.35,
+          p.y,
+          p.z + Math.cos(elapsed * p.swaySpeed * 0.7 + p.swayPhase) * 0.2,
+        );
+        petalDummy.rotation.set(elapsed * p.spinSpeed, p.swayPhase, elapsed * p.spinSpeed * 0.6);
+        petalDummy.scale.set(p.scale, p.scale * 1.45, p.scale);
+        petalDummy.updateMatrix();
+        fallingPetals.setMatrixAt(i, petalDummy.matrix);
+      }
+      fallingPetals.instanceMatrix.needsUpdate = true;
+    };
+    updateFallingPetals(0, 0);
+    scene.add(fallingPetals);
+
     // =========================================================
     // LIGHTING
     // =========================================================
@@ -149,50 +193,40 @@ export default function SakuraTree() {
     controls.enableZoom = false;
     renderer.domElement.style.touchAction = 'pan-y';
 
-    // The scene is static (no time-based uniforms, autoRotate off), so a
-    // continuous loop only redraws the same image. Render when something
-    // actually changes instead: a control interaction, the damping tail
-    // after it, a resize, or the canvas entering the viewport.
-    let settleFrameId = 0;
-    let settling = false;
-
+    // Falling petals need a clock, so while the tree is on screen (and
+    // motion is allowed) a single loop drives petals + damping + render.
+    // Off-screen it stops completely; with reduced motion there is no
+    // loop at all and rendering falls back to on-demand frames below.
     const renderFrame = () => {
       renderer.render(scene, camera);
     };
 
-    // Damping keeps moving the camera after the pointer is released. Follow
-    // it only while OrbitControls reports movement, then stop for good.
-    const settle = () => {
-      settleFrameId = 0;
-      settling = true;
-      const stillMoving = controls.update();
-      settling = false;
+    let loopFrameId = 0;
+    let lastLoopTime = 0;
+    const petalLoop = (time) => {
+      loopFrameId = requestAnimationFrame(petalLoop);
+      const delta = Math.min((time - lastLoopTime) / 1000, 0.05) || 0;
+      lastLoopTime = time;
+      controls.update();
+      updateFallingPetals(delta, time / 1000);
       renderFrame();
-
-      if (stillMoving && !prefersReducedMotion) {
-        settleFrameId = requestAnimationFrame(settle);
-      }
+    };
+    const startLoop = () => {
+      if (prefersReducedMotion || loopFrameId) return;
+      lastLoopTime = performance.now();
+      loopFrameId = requestAnimationFrame(petalLoop);
+    };
+    const stopLoop = () => {
+      if (!loopFrameId) return;
+      cancelAnimationFrame(loopFrameId);
+      loopFrameId = 0;
     };
 
-    const startSettling = () => {
-      if (settleFrameId || prefersReducedMotion) return;
-      settleFrameId = requestAnimationFrame(settle);
-    };
-
-    const stopSettling = () => {
-      if (!settleFrameId) return;
-      cancelAnimationFrame(settleFrameId);
-      settleFrameId = 0;
-    };
-
-    // OrbitControls updates the camera and dispatches 'change' itself, so
-    // drawing here shows the latest position without stepping damping twice.
     const handleControlsChange = () => {
-      if (!settling) renderFrame();
+      if (!loopFrameId) renderFrame();
     };
 
     controls.addEventListener('change', handleControlsChange);
-    controls.addEventListener('end', startSettling);
 
     // =========================================================
     // RESIZE
@@ -226,9 +260,9 @@ export default function SakuraTree() {
         ([entry]) => {
           if (entry.isIntersecting) {
             handleResize();
-            startSettling();
+            startLoop();
           } else {
-            stopSettling();
+            stopLoop();
           }
         },
         { rootMargin: '200px' }
@@ -250,10 +284,9 @@ export default function SakuraTree() {
     // =========================================================
 
     return () => {
-      stopSettling();
+      stopLoop();
 
       controls.removeEventListener('change', handleControlsChange);
-      controls.removeEventListener('end', startSettling);
 
       visibilityObserver.disconnect();
 
@@ -280,6 +313,9 @@ export default function SakuraTree() {
           }
         }
       });
+
+      fallingPetals.geometry.dispose();
+      fallingPetals.material.dispose();
 
       if (scene.environment) {
         scene.environment.dispose();

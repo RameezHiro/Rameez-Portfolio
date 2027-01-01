@@ -518,23 +518,91 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
   const blossomDensity = Math.max(0.35, options.blossomDensity ?? 1);
   const castShadow = options.castShadow ?? true;
   const receiveShadow = options.receiveShadow ?? true;
-  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x49332a, roughness: 0.96 });
-  const branchMaterial = new THREE.MeshStandardMaterial({ color: 0x3a2721, roughness: 0.98 });
+  // Procedural bark: near-white vertical streaks multiplied by the bark
+  // colors below, so the trunk/branches gain fissure detail instead of
+  // reading as smooth painted cylinders. Same canvas doubles as bumpMap.
+  const makeBarkTexture = (): THREE.CanvasTexture | null => {
+    if (typeof document === 'undefined') return null;
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#e8e2da';
+    ctx.fillRect(0, 0, size, size);
+    let barkState = (seed >>> 0) || 1;
+    const barkRandom = (): number => {
+      barkState = Math.imul(barkState ^ (barkState >>> 15), 1 | barkState);
+      barkState ^= barkState + Math.imul(barkState ^ (barkState >>> 7), 61 | barkState);
+      return ((barkState ^ (barkState >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = 0; i < 220; i += 1) {
+      const x = barkRandom() * size;
+      const width = 0.6 + barkRandom() * 2.6;
+      const shade = 110 + Math.floor(barkRandom() * 110);
+      ctx.strokeStyle = `rgba(${shade},${shade - 12},${shade - 26},${0.12 + barkRandom() * 0.25})`;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x, -8);
+      for (let y = 0; y <= size; y += 32) {
+        ctx.lineTo(x + Math.sin(y * 0.05 + i) * 3 + (barkRandom() - 0.5) * 3, y);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 26; i += 1) {
+      const y = barkRandom() * size;
+      ctx.strokeStyle = `rgba(90,76,64,${0.08 + barkRandom() * 0.14})`;
+      ctx.lineWidth = 0.8 + barkRandom() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(barkRandom() * size * 0.5, y);
+      ctx.lineTo(size * 0.5 + barkRandom() * size * 0.5, y + (barkRandom() - 0.5) * 6);
+      ctx.stroke();
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(2, 3);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  const barkTexture = makeBarkTexture();
+  const trunkMaterial = new THREE.MeshStandardMaterial({
+    color: 0x49332a, roughness: 0.96, map: barkTexture ?? undefined, bumpMap: barkTexture ?? undefined, bumpScale: 0.4,
+  });
+  const branchMaterial = new THREE.MeshStandardMaterial({
+    color: 0x3a2721, roughness: 0.98, map: barkTexture ?? undefined, bumpMap: barkTexture ?? undefined, bumpScale: 0.35,
+  });
   const flowerMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0xf3afc9, roughness: 0.86, side: THREE.DoubleSide }),
-    new THREE.MeshStandardMaterial({ color: 0xe982ad, roughness: 0.84, side: THREE.DoubleSide }),
-    new THREE.MeshStandardMaterial({ color: 0xffcddd, roughness: 0.88, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0xf3afc9, roughness: 0.86, side: THREE.DoubleSide, emissive: 0x90375c, emissiveIntensity: 0.1 }),
+    new THREE.MeshStandardMaterial({ color: 0xe982ad, roughness: 0.84, side: THREE.DoubleSide, emissive: 0x90375c, emissiveIntensity: 0.1 }),
+    new THREE.MeshStandardMaterial({ color: 0xffcddd, roughness: 0.88, side: THREE.DoubleSide, emissive: 0xa84a72, emissiveIntensity: 0.08 }),
   ];
   const centerMaterial = new THREE.MeshStandardMaterial({ color: 0xc96a85, roughness: 0.9 });
   const branchGeometry = new THREE.CylinderGeometry(1, 1, 1, 8, 2);
+  // Sakura petal silhouette: narrow base, rounded lobes, notched tip —
+  // then cupped by bending vertices back along their length so petals
+  // catch light differently instead of reading as flat ovals.
   const petalShape = new THREE.Shape();
-  petalShape.moveTo(0, -0.11);
-  petalShape.quadraticCurveTo(0.16, -0.05, 0.12, 0.1);
-  petalShape.quadraticCurveTo(0, 0.19, -0.12, 0.1);
-  petalShape.quadraticCurveTo(-0.16, -0.05, 0, -0.11);
-  const petalGeometry = new THREE.ShapeGeometry(petalShape, 4);
+  petalShape.moveTo(0, -0.12);
+  petalShape.quadraticCurveTo(0.13, -0.08, 0.145, 0.02);
+  petalShape.quadraticCurveTo(0.15, 0.1, 0.075, 0.145);
+  petalShape.quadraticCurveTo(0.04, 0.165, 0, 0.13);
+  petalShape.quadraticCurveTo(-0.04, 0.165, -0.075, 0.145);
+  petalShape.quadraticCurveTo(-0.15, 0.1, -0.145, 0.02);
+  petalShape.quadraticCurveTo(-0.13, -0.08, 0, -0.12);
+  const petalGeometry = new THREE.ShapeGeometry(petalShape, 6);
   petalGeometry.scale(1.35, 1.35, 1.35);
   petalGeometry.translate(0, 0.11, 0);
+  {
+    const pos = petalGeometry.attributes.position;
+    for (let i = 0; i < pos.count; i += 1) {
+      const y = pos.getY(i);
+      const t = THREE.MathUtils.clamp((y - 0.02) / 0.3, 0, 1);
+      pos.setZ(i, -t * t * 0.09);
+    }
+    petalGeometry.computeVertexNormals();
+  }
   const centerGeometry = new THREE.SphereGeometry(0.042, 6, 4);
   const branchGroup = new THREE.Group();
   const blossomGroup = new THREE.Group();
@@ -591,8 +659,8 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
   trunk.castShadow = castShadow;
   trunk.receiveShadow = receiveShadow;
   root.add(trunk);
-  const baseFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.82, 0.38, 16), trunkMaterial);
-  baseFlare.position.y = 0.2;
+  const baseFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.66, 0.3, 16), trunkMaterial);
+  baseFlare.position.y = 0.15;
   baseFlare.scale.z = 0.9;
   baseFlare.castShadow = castShadow;
   baseFlare.receiveShadow = receiveShadow;
@@ -606,9 +674,9 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
       range(-0.18, 0.18),
     );
     const direction = new THREE.Vector3(
-      Math.cos(angle) * range(0.72, 1.05),
-      range(0.08, 0.48) + (branchIndex % 3 === 0 ? -0.12 : 0),
-      Math.sin(angle) * range(0.72, 1.05),
+      Math.cos(angle) * range(0.66, 0.98),
+      range(0.3, 0.66) + (branchIndex % 3 === 0 ? -0.08 : 0),
+      Math.sin(angle) * range(0.66, 0.98),
     );
     growBranch(start, direction, range(canopyWidth * 0.31, canopyWidth * 0.48), range(0.2, 0.28), 3);
   }
@@ -620,10 +688,15 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
   growBranch(leaderStart.clone().add(new THREE.Vector3(-0.06, -0.22, 0.05)), new THREE.Vector3(range(-0.24, -0.04), 0.78, range(0.08, 0.22)), canopyHeight * 0.34, 0.13, 2);
 
   const flowerCount = Math.max(2200, Math.floor(twigTips.length * 52 * blossomDensity));
-  // Cap blossom instances for portfolio use (3000 flowers = ~15,000 petals)
-  const portfolioFlowerCount = Math.min(3000, flowerCount);
+  // Cap blossom instances for portfolio use (4200 flowers = ~21,000 petals).
+  // Petals are split round-robin across the three tint materials, so each
+  // mesh is allocated only its share and `count` is trimmed to what was
+  // actually written — no identity matrices left parked at the origin.
+  const portfolioFlowerCount = Math.min(4200, flowerCount);
   const flowersPerCluster = 5;
-  const petalInstances = flowerMaterials.map((material) => new THREE.InstancedMesh(petalGeometry, material, portfolioFlowerCount * flowersPerCluster));
+  const petalsPerMaterial = Math.ceil((portfolioFlowerCount * flowersPerCluster) / flowerMaterials.length) + 1;
+  const petalInstances = flowerMaterials.map((material) => new THREE.InstancedMesh(petalGeometry, material, petalsPerMaterial));
+  const petalCounts = flowerMaterials.map(() => 0);
   const centerInstances = new THREE.InstancedMesh(centerGeometry, centerMaterial, portfolioFlowerCount);
   // Thousands of petals do not need individual shadow-map passes. Keep the trunk and
   // branch shadows for depth, while the blossom canopy is lit in the main color pass.
@@ -635,17 +708,16 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
   const flowerTransform = new THREE.Object3D();
   const centerTransform = new THREE.Object3D();
   const flowerCenter = new THREE.Vector3();
-  let instanceIndex = 0;
   const trunkCenter = new THREE.Vector3(0, trunkHeight * 0.68, 0);
   const anchors = twigTips.flatMap((tip) => [
     tip,
-    tip.clone().lerp(trunkCenter, 0.22),
-    tip.clone().lerp(trunkCenter, 0.46),
-    tip.clone().multiplyScalar(0.72).setY(tip.y - canopyHeight * 0.18),
+    tip.clone().lerp(trunkCenter, 0.22).add(new THREE.Vector3(range(-0.2, 0.2), range(-0.15, 0.45), range(-0.2, 0.2))),
+    tip.clone().lerp(trunkCenter, 0.46).add(new THREE.Vector3(range(-0.25, 0.25), range(-0.2, 0.5), range(-0.25, 0.25))),
+    tip.clone().multiplyScalar(0.72).setY(tip.y - canopyHeight * 0.18 + range(-0.15, 0.3)),
   ]);
   // Add a restrained interior layer around the actual branch network so the mature crown
   // is full in depth, not just decorated at its terminal twigs.
-  for (let anchorIndex = 0; anchorIndex < 260; anchorIndex += 1) {
+  for (let anchorIndex = 0; anchorIndex < 340; anchorIndex += 1) {
     const x = range(-canopyWidth * 0.48, canopyWidth * 0.48);
     const z = range(-canopyWidth * 0.34, canopyWidth * 0.34);
     const y = trunkHeight * 0.54 + range(0, canopyHeight * 0.92);
@@ -658,12 +730,13 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
     const clusterRadius = range(0.08, 0.25);
     for (let petalIndex = 0; petalIndex < flowersPerCluster; petalIndex += 1) {
       const angle = (petalIndex / flowersPerCluster) * Math.PI * 2 + range(-0.12, 0.12);
-      flowerTransform.position.set(flowerCenter.x + Math.cos(angle) * clusterRadius, flowerCenter.y + Math.sin(angle) * clusterRadius, flowerCenter.z + range(-0.05, 0.05));
+      flowerTransform.position.set(flowerCenter.x + Math.cos(angle) * clusterRadius, flowerCenter.y + Math.sin(angle) * clusterRadius, flowerCenter.z + range(-0.13, 0.13));
       flowerTransform.rotation.set(range(-0.5, 0.5), range(0, Math.PI * 2), angle);
-      flowerTransform.scale.set(range(0.78, 1.18), range(0.72, 1.05), range(0.72, 1.05));
+      flowerTransform.scale.set(range(0.88, 1.3), range(0.82, 1.18), range(0.82, 1.18));
       flowerTransform.updateMatrix();
-      petalInstances[instanceIndex % flowerMaterials.length].setMatrixAt(instanceIndex, flowerTransform.matrix);
-      instanceIndex += 1;
+      const materialIndex = (clusterIndex * flowersPerCluster + petalIndex) % flowerMaterials.length;
+      petalInstances[materialIndex].setMatrixAt(petalCounts[materialIndex], flowerTransform.matrix);
+      petalCounts[materialIndex] += 1;
     }
     centerTransform.position.copy(flowerCenter).add(new THREE.Vector3(0, 0.02, 0));
     centerTransform.rotation.set(range(-0.3, 0.3), range(0, Math.PI * 2), 0);
@@ -671,8 +744,39 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
     centerTransform.updateMatrix();
     centerInstances.setMatrixAt(clusterIndex, centerTransform.matrix);
   }
-  petalInstances.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+  petalInstances.forEach((mesh, index) => {
+    mesh.count = petalCounts[index];
+    mesh.instanceMatrix.needsUpdate = true;
+  });
   centerInstances.instanceMatrix.needsUpdate = true;
+
+  // Soft contact shadow so the tree sits on the page instead of floating:
+  // a radial-gradient alpha disc at the base (scene background stays
+  // transparent and parent-controlled).
+  if (typeof document !== 'undefined') {
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 256;
+    shadowCanvas.height = 256;
+    const shadowCtx = shadowCanvas.getContext('2d');
+    if (shadowCtx) {
+      const gradient = shadowCtx.createRadialGradient(128, 128, 8, 128, 128, 126);
+      gradient.addColorStop(0, 'rgba(58,38,30,0.42)');
+      gradient.addColorStop(0.55, 'rgba(58,38,30,0.18)');
+      gradient.addColorStop(1, 'rgba(58,38,30,0)');
+      shadowCtx.fillStyle = gradient;
+      shadowCtx.fillRect(0, 0, 256, 256);
+      const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+      const contactShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(canopyWidth * 0.62, 40),
+        new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }),
+      );
+      contactShadow.name = 'contact-shadow';
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.y = 0.03;
+      contactShadow.scale.set(1, 0.72, 1);
+      root.add(contactShadow);
+    }
+  }
   root.userData.sculptRuntime = {
     nodes: { root, trunk, branchGroup, blossomGroup },
     meshes: { trunk },
@@ -683,187 +787,6 @@ export function createCherryBlossomTreeModel(options: ProceduralModelOptions = {
   root.userData.materialPipeline = { trunk: 'bark', branches: 'bark', blossoms: 'instanced-petals' };
   root.userData.reconstructionEvidence = { itemFamily: 'tree', subtype: 'cherry-blossom', route: 'hierarchical-branching', exactnessTier: 'stylized-realistic' };
   return root;
-
-  {
-  const trunkMaterial = new THREE.MeshStandardMaterial({
-    color: 0x3f2920,
-    roughness: 0.92,
-    metalness: 0.0,
-  });
-  const branchMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2f1d18,
-    roughness: 0.95,
-    metalness: 0.0,
-  });
-  const blossomMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe66f9d,
-    roughness: 0.8,
-    metalness: 0.05,
-  });
-  const leafMaterial = new THREE.MeshStandardMaterial({
-    color: 0x86b77d,
-    roughness: 0.8,
-    metalness: 0.0,
-  });
-
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.62, 5.2, 18), trunkMaterial);
-  trunk.position.y = 2.6;
-  trunk.castShadow = options.castShadow ?? true;
-  trunk.receiveShadow = options.receiveShadow ?? true;
-  root.add(trunk);
-
-  const branchGroup = new THREE.Group();
-  root.add(branchGroup);
-
-  const addBranch = (start: THREE.Vector3, end: THREE.Vector3, radius: number): void => {
-    const direction = end.clone().sub(start);
-    const branch = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius * 0.58, radius, direction.length(), 10),
-      branchMaterial,
-    );
-    branch.position.copy(start).add(end).multiplyScalar(0.5);
-    branch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-    branch.castShadow = options.castShadow ?? true;
-    branch.receiveShadow = options.receiveShadow ?? true;
-    branchGroup.add(branch);
-  };
-
-  const baseFlare = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.78, 0.98, 0.58, 14),
-    trunkMaterial,
-  );
-  baseFlare.position.y = 0.28;
-  baseFlare.scale.z = 0.82;
-  baseFlare.castShadow = options.castShadow ?? true;
-  baseFlare.receiveShadow = options.receiveShadow ?? true;
-  root.add(baseFlare);
-
-  [
-    [[-0.15, 0.35, 0.0], [-0.95, 0.12, 0.18]],
-    [[0.15, 0.35, 0.0], [0.9, 0.1, -0.2]],
-    [[0.0, 0.38, 0.12], [-0.2, 0.08, 0.9]],
-    [[0.0, 0.38, -0.12], [0.25, 0.08, -0.85]],
-  ].forEach(([start, end]) => {
-    addBranch(
-      new THREE.Vector3(...(start as [number, number, number])),
-      new THREE.Vector3(...(end as [number, number, number])),
-      0.18,
-    );
-  });
-
-  [
-    [[-0.12, 3.0, 0.0], [-1.75, 4.55, 0.25], 0.19],
-    [[0.12, 3.05, 0.0], [1.8, 4.65, -0.2], 0.19],
-    [[-0.08, 3.75, 0.0], [-1.4, 5.35, -0.35], 0.15],
-    [[0.08, 3.8, 0.0], [1.45, 5.4, 0.3], 0.15],
-    [[-0.05, 4.35, 0.0], [-0.85, 6.0, 0.25], 0.11],
-    [[0.05, 4.4, 0.0], [0.9, 6.05, -0.2], 0.11],
-  ].forEach(([start, end, radius]) => {
-    addBranch(
-      new THREE.Vector3(...(start as [number, number, number])),
-      new THREE.Vector3(...(end as [number, number, number])),
-      radius as number,
-    );
-  });
-
-  /* Keep the canopy slightly wider than the trunk without turning the limbs into spikes. */
-  // The source coordinates are front-view heavy; expand depth so rotation never collapses
-  // the tree into a thin column.
-  branchGroup.scale.set(1.22, 1.08, 1.6);
-  branchGroup.position.y = -0.2;
-
-  const blossomGroup = new THREE.Group();
-  root.add(blossomGroup);
-
-  const bloomCenters = [
-    [-2.7, 4.1, 0.2], [-2.05, 4.4, 0.75], [-1.35, 4.25, -0.45], [-0.55, 4.55, 0.4],
-    [0.55, 4.25, -0.65], [1.35, 4.4, 0.3], [2.05, 4.1, -0.2], [2.7, 4.4, 0.5],
-    [-3.05, 4.0, 0.0], [3.05, 4.05, 0.1], [-2.65, 4.45, -0.55], [2.65, 4.5, 0.55],
-    [-2.8, 4.85, -0.35], [-2.15, 5.0, 0.45], [-1.35, 5.1, -0.65], [-0.55, 5.2, 0.25],
-    [0.55, 5.05, -0.35], [1.35, 5.15, 0.65], [2.15, 5.0, -0.5], [2.8, 4.85, 0.15],
-    [-2.55, 5.45, 0.35], [-1.85, 5.45, -0.25], [-0.95, 5.45, 0.2], [0.0, 5.5, -0.2],
-    [0.95, 5.45, 0.25], [1.85, 5.45, -0.2], [2.55, 5.45, 0.3],
-    [-1.65, 4.75, 0.0], [-0.8, 4.85, 0.15], [0.0, 4.8, 0.0], [0.8, 4.85, -0.15], [1.65, 4.75, 0.0],
-    [-1.4, 5.55, -0.1], [-0.5, 5.65, 0.1], [0.45, 5.62, -0.1], [1.4, 5.55, 0.1],
-    [-2.35, 5.6, 0.1], [-1.45, 5.7, -0.55], [-0.65, 5.85, 0.55], [0.6, 5.75, -0.5],
-    [1.45, 5.7, 0.45], [2.35, 5.6, -0.3], [-1.35, 6.35, 0.1], [0.0, 6.5, -0.35],
-    [1.35, 6.35, 0.3],
-    [-1.8, 6.05, 0.35], [-0.9, 6.15, -0.25], [0.0, 6.2, 0.2], [0.9, 6.15, -0.25], [1.8, 6.05, 0.3],
-    [-1.55, 6.45, 0.25], [1.55, 6.45, -0.2],
-  ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-
-  bloomCenters.forEach((center, index) => {
-    const cluster = new THREE.Group();
-    cluster.position.copy(center);
-    cluster.rotation.y = index * 0.8;
-
-    for (let petalIndex = 0; petalIndex < 34; petalIndex += 1) {
-      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), petalIndex % 5 === 0
-        ? new THREE.MeshStandardMaterial({ color: 0xf08ab0, roughness: 0.82 })
-        : blossomMaterial);
-      const angle = petalIndex * 2.399963;
-      const radius = 0.12 + (petalIndex % 7) * 0.065;
-      petal.position.set(
-        Math.cos(angle) * radius,
-        ((petalIndex % 6) - 2.5) * 0.11 + Math.sin(angle * 1.7) * 0.08,
-        Math.sin(angle) * radius * 0.8,
-      );
-      petal.scale.set(1.18, 0.9, 1.04);
-      petal.castShadow = options.castShadow ?? true;
-      petal.receiveShadow = options.receiveShadow ?? true;
-      cluster.add(petal);
-    }
-
-    const centerBloom = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 8, 8),
-      new THREE.MeshStandardMaterial({ color: 0xc93f78, roughness: 0.7 }),
-    );
-    centerBloom.castShadow = options.castShadow ?? true;
-    centerBloom.receiveShadow = options.receiveShadow ?? true;
-    cluster.add(centerBloom);
-    blossomGroup.add(cluster);
-  });
-  blossomGroup.scale.set(1.5, 1.8, 2.8);
-  blossomGroup.position.y = -2.35;
-
-  const leafGroup = new THREE.Group();
-  root.add(leafGroup);
-
-  const leafPositions: number[][] = [];
-
-  leafPositions.forEach((position, index) => {
-    const leaf = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, 8, 8),
-      index % 2 === 0 ? leafMaterial : new THREE.MeshStandardMaterial({ color: 0x7ca567, roughness: 0.85 }),
-    );
-    leaf.position.set(position[0], position[1], position[2]);
-    leaf.scale.set(1.8, 0.7, 1.2);
-    leaf.castShadow = options.castShadow ?? true;
-    leaf.receiveShadow = options.receiveShadow ?? true;
-    leafGroup.add(leaf);
-  });
-
-  const nodes: Record<string, THREE.Object3D> = { root, trunk, branchGroup, blossomGroup, leafGroup };
-  const meshes: Record<string, THREE.Mesh> = { trunk, branch: branchGroup.children[0] as THREE.Mesh };
-  const sockets: Record<string, THREE.Object3D> = {};
-  const colliders: Record<string, unknown> = {};
-  const destructionGroups: Record<string, THREE.Object3D[]> = {
-    trunk: [trunk],
-    canopy: [blossomGroup, leafGroup],
-  };
-
-  root.userData.sculptRuntime = { nodes, meshes, sockets, colliders, destructionGroups } satisfies ProceduralModelRuntime;
-  root.userData.materialPipeline = { trunk: 'wood', branches: 'wood', blossoms: 'petals', leaves: 'foliage' };
-  root.userData.reconstructionEvidence = {
-    itemFamily: 'tree',
-    subtype: 'cherry-blossom',
-    componentAdapter: 'procedural-tree-blockout',
-    route: 'trunk-and-canopy',
-    exactnessTier: 'stylized',
-  };
-
-  return root;
-  }
 }
 
 export function createCherryBlossomTreeLookDevLights(
